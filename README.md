@@ -2,7 +2,7 @@
 
 Vehicle telemetry platform: OBD2 data recorded by a mobile dyno app is streamed through Apache Kafka to Spring Boot services that calculate engine power and torque, store every run and show the results live in a web dashboard.
 
-> **Status:** early development. The repository currently contains documentation only.
+> **Status:** early development. App was build with Spring Initializr, but nothing has been implemented yet.
 
 ## Why this project
 
