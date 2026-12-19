@@ -2,7 +2,7 @@
 
 ## Project
 
-DynoStream is a vehicle telemetry platform and the backend for the MobileCarDyno Android app. OBD2 samples from a car are sent over REST, streamed through Apache Kafka and processed by Spring Boot services that calculate engine power and torque. See `README.md` for the architecture.
+DynoStream is a vehicle telemetry platform and the backend for the MobileCarDyno Android app. OBD2 samples from a car are sent over REST, streamed through Apache Kafka and processed by Spring Boot services that calculate engine power and torque. See @README.md for the architecture and planned features.
 
 Stack: Java 25, Spring Boot 4, Maven, PostgreSQL with Flyway, Spring Data JPA, Spring Security with JWT, Apache Kafka, Redis, Docker Compose, GitHub Actions, React with TypeScript.
 
@@ -81,7 +81,7 @@ Fill in as the project grows.
 
 ## Current stage
 
-Stage 0: setting up the environment. Update this line when a stage is finished.
+Stage 1: foundation. Update this line when a stage is finished
 
 1. Foundation: CRUD for vehicles and runs, PostgreSQL, Flyway, tests, CI
 2. Samples and power and torque calculations, simulator
