@@ -81,7 +81,7 @@ Fill in as the project grows.
 
 ## Current stage
 
-Stage 1, however environment check needs to be done on Laptop. Update this line when a stage is finished
+Stage 1: foundation. Update this line when a stage is finished
 
 1. Foundation: CRUD for vehicles and runs, PostgreSQL, Flyway, tests, CI
 2. Samples and power and torque calculations, simulator
