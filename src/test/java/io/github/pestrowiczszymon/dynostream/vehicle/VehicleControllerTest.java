@@ -10,7 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -86,5 +86,65 @@ class VehicleControllerTest {
         mockMvc.perform(get("/api/vehicles"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
+    }
+
+    @Test
+    void rejectsNegativeMass() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"make": "Make", "model": "Model", "productionYear": 2020, "info": "Some info", "massKg": -5, "declaredPowerHp": 150, "declaredTorqueNm": 250}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).create(any());
+    }
+
+    @Test
+    void rejectsEmptyMass() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"make": "Make", "model": "Model", "productionYear": 2020, "info": "Some info", "declaredPowerHp": 150, "declaredTorqueNm": 250}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).create(any());
+    }
+
+    @Test
+    void rejectsMakeLengthZero() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"make": "", "model": "Model", "productionYear": 2020, "info": "Some info", "massKg": 1500, "declaredPowerHp": 150, "declaredTorqueNm": 250}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).create(any());
+    }
+
+    @Test
+    void rejectsWrongProductionYear() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"make": "Make", "model": "Model", "productionYear": 1800, "info": "Some info", "massKg": 1500, "declaredPowerHp": 150, "declaredTorqueNm": 250}
+                                """))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).create(any());
+    }
+
+    @Test
+    void acceptsMinimumYear() throws Exception {
+        mockMvc.perform(post("/api/vehicles")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"make": "Make", "model": "Model", "productionYear": 1801, "info": "Some info", "massKg": 1500, "declaredPowerHp": 150, "declaredTorqueNm": 250}
+                                """))
+                .andExpect(status().isCreated());
+
+        verify(service).create(any());
     }
 }
