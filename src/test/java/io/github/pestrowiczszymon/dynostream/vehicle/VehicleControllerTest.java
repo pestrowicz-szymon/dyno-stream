@@ -147,4 +147,30 @@ class VehicleControllerTest {
 
         verify(service).create(any());
     }
+
+    @Test
+    void findsVehicleById() throws Exception {
+        when(service.findById(1L)).thenReturn(new VehicleResponse(
+                1L,
+                "Make",
+                "Model",
+                2020,
+                "Some info",
+                1500,
+                150,
+                250));
+
+        mockMvc.perform(get("/api/vehicles/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.make").value("Make"))
+                .andExpect(jsonPath("$.model").value("Model"))
+                .andExpect(jsonPath("$.productionYear").value(2020))
+                .andExpect(jsonPath("$.info").value("Some info"))
+                .andExpect(jsonPath("$.massKg").value(1500))
+                .andExpect(jsonPath("$.declaredPowerHp").value(150))
+                .andExpect(jsonPath("$.declaredTorqueNm").value(250));
+    }
+
+    //TODO: test when user inputs ID that doesn't exist
 }

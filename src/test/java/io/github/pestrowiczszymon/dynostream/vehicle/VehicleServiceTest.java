@@ -3,8 +3,10 @@ package io.github.pestrowiczszymon.dynostream.vehicle;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
+import java.util.Optional;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
@@ -53,5 +55,37 @@ class VehicleServiceTest {
     void returnsEmptyListWhenNoVehicles() {
         List<VehicleResponse> result = service.findAll();
         assertThat(result).isEmpty();
+    }
+
+    @Test
+    void findsVehicleById() {
+        Vehicle vehicle = new Vehicle(1500);
+        vehicle.setMake("Make");
+        vehicle.setModel("Model");
+        vehicle.setProductionYear(2020);
+        vehicle.setInfo("Some info");
+        vehicle.setDeclaredPowerHp(150);
+        vehicle.setDeclaredTorqueNm(250);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(vehicle));
+
+        VehicleResponse response = service.findById(1L);
+
+        assertThat(response.massKg()).isEqualTo(1500);
+        assertThat(response.make()).isEqualTo("Make");
+        assertThat(response.model()).isEqualTo("Model");
+        assertThat(response.productionYear()).isEqualTo(2020);
+        assertThat(response.info()).isEqualTo("Some info");
+        assertThat(response.declaredPowerHp()).isEqualTo(150);
+        assertThat(response.declaredTorqueNm()).isEqualTo(250);
+    }
+
+    @Test
+    void vehicleWithGivenIdDoesntExist() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.findById(99L))
+                .isInstanceOf(VehicleNotFoundException.class)
+                .hasMessageContaining("99");
     }
 }

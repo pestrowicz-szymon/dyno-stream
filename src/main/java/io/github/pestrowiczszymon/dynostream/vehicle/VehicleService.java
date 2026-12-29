@@ -33,4 +33,11 @@ public class VehicleService {
                 .map(VehicleResponse::from)
                 .toList();
     }
+
+    @Transactional(readOnly = true)
+    public VehicleResponse findById(Long id) {
+        Vehicle vehicle = repository.findById(id)
+                .orElseThrow(() -> new VehicleNotFoundException(id));
+        return VehicleResponse.from(vehicle);
+    }
 }

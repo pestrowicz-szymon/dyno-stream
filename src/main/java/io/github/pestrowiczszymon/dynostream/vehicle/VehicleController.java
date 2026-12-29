@@ -25,4 +25,9 @@ public class VehicleController {
     public List<VehicleResponse> findAll() {
         return service.findAll();
     }
+
+    @GetMapping("/{id}")
+    public VehicleResponse findById(@PathVariable Long id) {
+        return service.findById(id);
+    }
 }
