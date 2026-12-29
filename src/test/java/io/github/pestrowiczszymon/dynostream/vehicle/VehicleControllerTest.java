@@ -172,5 +172,20 @@ class VehicleControllerTest {
                 .andExpect(jsonPath("$.declaredTorqueNm").value(250));
     }
 
-    //TODO: test when user inputs ID that doesn't exist
+    @Test
+    void returnsNotFoundWhenVehicleDoesNotExist() throws Exception {
+        when(service.findById(99L)).thenThrow(new VehicleNotFoundException(99L));
+
+        mockMvc.perform(get("/api/vehicles/99"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Vehicle 99 not found"));
+    }
+
+    @Test
+    void returnsBadRequestWhenIdIsNotNumber() throws Exception {
+        mockMvc.perform(get("/api/vehicles/abc"))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).findById(any());
+    }
 }
