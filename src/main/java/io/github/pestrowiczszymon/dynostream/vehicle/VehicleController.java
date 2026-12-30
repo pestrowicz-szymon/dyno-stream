@@ -30,4 +30,9 @@ public class VehicleController {
     public VehicleResponse findById(@PathVariable Long id) {
         return service.findById(id);
     }
+
+    @PutMapping("/{id}")
+    public VehicleResponse update(@PathVariable Long id, @Valid @RequestBody UpdateVehicleRequest request) {
+        return service.update(id, request);
+    }
 }

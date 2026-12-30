@@ -88,4 +88,54 @@ class VehicleServiceTest {
                 .isInstanceOf(VehicleNotFoundException.class)
                 .hasMessageContaining("99");
     }
+
+    @Test
+    void updatesVehicle() {
+        Vehicle vehicle = new Vehicle(1500);
+        vehicle.setMake("Make");
+        vehicle.setModel("Model");
+        vehicle.setProductionYear(2020);
+        vehicle.setInfo("Some info");
+        vehicle.setDeclaredPowerHp(150);
+        vehicle.setDeclaredTorqueNm(250);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(vehicle));
+
+        VehicleResponse response = service.update(1L, new UpdateVehicleRequest(
+                2000,
+                "Sample",
+                "Car",
+                2010,
+                null,
+                120,
+                300
+        ));
+
+        assertThat(response.massKg()).isEqualTo(2000);
+        assertThat(response.make()).isEqualTo("Sample");
+        assertThat(response.model()).isEqualTo("Car");
+        assertThat(response.productionYear()).isEqualTo(2010);
+        assertThat(response.info()).isNull();
+        assertThat(response.declaredPowerHp()).isEqualTo(120);
+        assertThat(response.declaredTorqueNm()).isEqualTo(300);
+    }
+
+    @Test
+    void throwsWhenUpdatingNonExistingVehicle() {
+        UpdateVehicleRequest request = new UpdateVehicleRequest(
+                2000,
+                "Sample",
+                "Car",
+                2010,
+                "Additional data",
+                120,
+                300
+        );
+
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.update(99L, request))
+                .isInstanceOf(VehicleNotFoundException.class)
+                .hasMessageContaining("99");
+    }
 }

@@ -40,4 +40,18 @@ public class VehicleService {
                 .orElseThrow(() -> new VehicleNotFoundException(id));
         return VehicleResponse.from(vehicle);
     }
+
+    @Transactional
+    public VehicleResponse update(Long id, UpdateVehicleRequest request) {
+        Vehicle vehicle = repository.findById(id)
+                .orElseThrow(() -> new VehicleNotFoundException(id));
+        vehicle.setMassKg(request.massKg());
+        vehicle.setMake(request.make());
+        vehicle.setModel(request.model());
+        vehicle.setProductionYear(request.productionYear());
+        vehicle.setInfo(request.info());
+        vehicle.setDeclaredPowerHp(request.declaredPowerHp());
+        vehicle.setDeclaredTorqueNm(request.declaredTorqueNm());
+        return VehicleResponse.from(vehicle);
+    }
 }
