@@ -8,8 +8,7 @@ import java.util.Optional;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 class VehicleServiceTest {
     private final VehicleRepository repository = mock(VehicleRepository.class);
@@ -137,5 +136,27 @@ class VehicleServiceTest {
         assertThatThrownBy(() -> service.update(99L, request))
                 .isInstanceOf(VehicleNotFoundException.class)
                 .hasMessageContaining("99");
+    }
+
+    @Test
+    void deletesVehicle() {
+        Vehicle vehicle = new Vehicle(1500);
+
+        when(repository.findById(1L)).thenReturn(Optional.of(vehicle));
+
+        service.delete(1L);
+
+        verify(repository).delete(vehicle);
+    }
+
+    @Test
+    void throwWhenDeletingNonExistingVehicle() {
+        when(repository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThatThrownBy(() -> service.delete(99L))
+                .isInstanceOf(VehicleNotFoundException.class)
+                .hasMessageContaining("99");
+
+        verify(repository, never()).delete(any());
     }
 }

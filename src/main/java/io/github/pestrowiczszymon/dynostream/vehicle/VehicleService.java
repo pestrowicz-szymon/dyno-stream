@@ -54,4 +54,12 @@ public class VehicleService {
         vehicle.setDeclaredTorqueNm(request.declaredTorqueNm());
         return VehicleResponse.from(vehicle);
     }
+
+    @Transactional
+    public void delete(Long id) {
+        Vehicle vehicle = repository.findById(id)
+                .orElseThrow(() -> new VehicleNotFoundException(id));
+
+        repository.delete(vehicle);
+    }
 }

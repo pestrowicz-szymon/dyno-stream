@@ -15,6 +15,7 @@ import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -242,6 +243,23 @@ class VehicleControllerTest {
                         .content("""
                                 {"make": "Make", "model": "Model", "productionYear": 2020, "info": "Some info", "massKg": 1500, "declaredPowerHp": 150, "declaredTorqueNm": 250}
                                 """))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.detail").value("Vehicle 99 not found"));
+    }
+
+    @Test
+    void deletesVehicle() throws Exception {
+        mockMvc.perform(delete("/api/vehicles/1"))
+                .andExpect(status().isNoContent());
+
+        verify(service).delete(1L);
+    }
+
+    @Test
+    void returnsNotFoundWhenDeleteNotExistingVehicle() throws Exception {
+        doThrow(new VehicleNotFoundException(99L)).when(service).delete(99L);
+
+        mockMvc.perform(delete("/api/vehicles/99"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.detail").value("Vehicle 99 not found"));
     }
